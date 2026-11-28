@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YojanaVani — Voice-First Welfare & CSC Document Companion</title>
+  <style>
+    :root {
+      --saffron: #d95d1e;
+      --saffron-dark: #b44710;
+      --cream: #fcf9f4;
+      --card: #ffffff;
+      --ink: #1e242b;
+      --muted: #5a6472;
+      --green: #1b7a43;
+      --border: #e5ddd0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--cream); color: var(--ink); }
+    header {
+      background: var(--saffron); color: #fff; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header small { display: block; font-size: 0.78rem; opacity: 0.9; }
+    select.lang-select {
+      padding: 6px 10px; border-radius: 8px; border: none; font-weight: 600;
+      background: #fff; color: var(--ink);
+    }
+    main { max-width: 540px; margin: 0 auto; padding: 18px 16px 60px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; margin-bottom: 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+    }
+    .mic-wrap { text-align: center; padding: 12px 0; }
+    .mic-btn {
+      width: 112px; height: 112px; border-radius: 50%; border: none;
+      background: var(--saffron); color: #fff; font-size: 2.4rem; cursor: pointer;
+      box-shadow: 0 0 0 10px rgba(217, 93, 30, 0.16); transition: transform 0.15s;
+    }
+    .mic-btn.listening { background: #c92a2a; animation: pulse 1.2s infinite; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(201, 42, 42, 0.45); }
+      70% { box-shadow: 0 0 0 22px rgba(201, 42, 42, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(201, 42, 42, 0); }
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; justify-content: center; }
+    .chip {
+      background: #fff3eb; border: 1px solid #f4c6a8; color: #7c2d08;
+      padding: 8px 12px; border-radius: 999px; font-size: 0.85rem; cursor: pointer;
+    }
+    .transcript-box {
+      background: #f4f6f8; border-radius: 12px; padding: 12px; margin-top: 12px;
+      font-size: 0.95rem; border-left: 4px solid var(--saffron);
+    }
+    .assistant-bubble {
+      background: #eef8f1; border-left: 4px solid var(--green);
+      padding: 12px; border-radius: 12px; margin-bottom: 12px;
+    }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .opt-btn {
+      padding: 12px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .opt-btn:hover { border-color: var(--saffron); background: #fff8f3; }
+    .scheme-card { border-left: 5px solid var(--green); }
+    .badge {
+      display: inline-block; background: #e3f5ea; color: var(--green);
+      font-weight: 700; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px;
+    }
+    .doc-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px; border: 1px solid var(--border); border-radius: 10px; margin-top: 8px;
+      cursor: pointer;
+    }
+    .doc-item.checked { background: #eef8f1; border-color: var(--green); }
+    .speak-btn {
+      background: #edf2f7; border: none; border-radius: 8px; padding: 6px 10px;
+      cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    }
+    .noise-bar {
+      font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between;
+      align-items: center; margin-top: 8px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🎙️ YojanaVani</h1>
+      <small>Boliye, Yojana Paaiye • Zero-Wasted CSC Trips</small>
+    </div>
+    <select id="langSelect" class="lang-select" aria-label="Language">
+      <option value="hi-IN">Hinglish / हिंदी</option>
+      <option value="en-IN">English (India)</option>
+      <option value="kn-IN">ಕನ್ನಡ / Hinglish</option>
+    </select>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="mic-wrap">
+        <button id="micBtn" class="mic-btn" title="Tap to Speak">🎙️</button>
+        <p id="micStatus" style="font-weight:700; margin:10px 0 4px;">
+          Mic dabayein aur apni zaroorat bolein
+        </p>
+        <small style="color:var(--muted);">No typing needed • Works with Hinglish & regional accents</small>
+      </div>
+
+      <div class="chips">
+        <button class="chip" data-text="Main carpenter hoon, beti ki college fees ke liye madad chahiye">
+          "Beti ki college fees ke liye madad..."
+        </button>
+        <button class="chip" data-text="Main kisan hoon, fasal bima aur loan chahiye">
+          "Kisan hoon, fasal bima chahiye..."
+        </button>
+        <button class="chip" data-text="Bimaar maa ke hospital ilaj ke liye health card chahiye">
+          "Maa ke ilaj ke liye health card..."
+        </button>
+      </div>
+
+      <div id="transcriptBox" class="transcript-box hidden"></div>
+
+      <div class="noise-bar">
+        <span>🔊 Ambient Mode: Street/CSC Noise Guard Active</span>
+        <button id="resetBtn" class="speak-btn">↺ Reset</button>
+      </div>
+    </section>
+
+    <section id="followupSection" class="card hidden">
+      <div class="assistant-bubble" id="assistantPrompt"></div>
+      <div id="optionsContainer" class="btn-grid"></div>
+    </section>
+
+    <section id="resultsSection" class="hidden"></section>
+  </main>
+
+  <script>
+    const micBtn = document.getElementById('micBtn');
+    const micStatus = document.getElementById('micStatus');
+    const transcriptBox = document.getElementById('transcriptBox');
+    const followupSection = document.getElementById('followupSection');
+    const assistantPrompt = document.getElementById('assistantPrompt');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const resultsSection = document.getElementById('resultsSection');
+    const langSelect = document.getElementById('langSelect');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const state = {
+      utterance: '',
+      step: 0,
+      selectedState: '',
+      occupation: '',
+      income: 150000
+    };
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance(text);
+      msg.lang = langSelect.value || 'hi-IN';
+      msg.rate = 0.96;
+      window.speechSynthesis.speak(msg);
+    }
+
+    function inferOccupationFromSpeech(text) {
+      const t = text.toLowerCase();
+      if (/(padhai|college|school|fees|beti|scholarship|student)/.test(t)) return 'education';
+      if (/(ilaj|hospital|bimaar|health|dawa|doctor)/.test(t)) return 'health';
+      if (/(kisan|fasal|kheti|farmer|zameen)/.test(t)) return 'farmer';
+      if (/(thela|rehri|dukan|vendor|sabzi)/.test(t)) return 'vendor';
+      return 'artisan';
+    }
+
+    function handleUserUtterance(text) {
+      state.utterance = text;
+      state.occupation = inferOccupationFromSpeech(text);
+      transcriptBox.classList.remove('hidden');
+      transcriptBox.innerHTML = `<strong>Aapne kaha:</strong> "${text}"`;
+      startFollowUps();
+    }
+
+    function startFollowUps() {
+      state.step = 1;
+      followupSection.classList.remove('hidden');
+      resultsSection.classList.add('hidden');
+      renderStep();
+    }
+
+    function renderStep() {
+      if (state.step === 1) {
+        const q = 'Sawaal 1 of 2: Aap kis rajya (State) mein rehte hain? Bolein ya neeche chunein.';
+        assistantPrompt.innerHTML = `<strong>YojanaVani:</strong> ${q}`;
+        speakText(q);
+        const states = ['Karnataka', 'Uttar Pradesh', 'Maharashtra', 'Rajasthan', 'Bihar', 'Tamil Nadu'];
+        optionsContainer.innerHTML = states.map(
+          (st) => `<button class="opt-btn" onclick="selectState('${st}')">📍 ${st}</button>`
+        ).join('');
+      } else if (state.step === 2) {
+        const q = 'Sawaal 2 of 2: Aapke parivar ki salana aay (Annual Income) lagbhag kitni hai?';
+        assistantPrompt.innerHTML = `<strong>YojanaVani:</strong> ${q}`;
+        speakText(q);
+        const incomes = [
+          { label: '₹1.5 Lakh se kam', val: 120000 },
+          { label: '₹1.5 – ₹3 Lakh', val: 250000 },
+          { label: '₹3 – ₹8 Lakh', val: 500000 },
+          { label: 'Pata nahi / BPL Card', val: 100000 }
+        ];
+        optionsContainer.innerHTML = incomes.map(
+          (inc) => `<button class="opt-btn" onclick="selectIncome(${inc.val})">💰 ${inc.label}</button>`
+        ).join('');
+      }
+    }
+
+    window.selectState = function(st) {
+      state.selectedState = st;
+      state.step = 2;
+      renderStep();
+    };
+
+    window.selectIncome = async function(val) {
+      state.income = val;
+      followupSection.classList.add('hidden');
+      const res = await fetch('/api/match', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          utterance: state.utterance,
+          occupation: state.occupation,
+          income: state.income,
+          state: state.selectedState
+        })
+      });
+      const data = await res.json();
+      renderResults(data);
+    };
+
+    function renderResults(data) {
+      resultsSection.classList.remove('hidden');
+      const spokenIntro = `${data.state} ke liye aapki yojana aur zaroori kagaz taiyar hain. CSC jaane se pehle neeche diye gaye kagaz check kar lein.`;
+      speakText(spokenIntro);
+
+      resultsSection.innerHTML = data.schemes.map((sc) => {
+        const docsHtml = sc.documents.map((doc) => `
+          <div class="doc-item" onclick="toggleDoc(this, '${doc.name}')">
+            <span>${doc.icon} <strong>${doc.name}</strong></span>
+            <span>⬜ Tap</span>
+          </div>
+        `).join('');
+
+        return `
